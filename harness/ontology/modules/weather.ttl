@@ -1,0 +1,68 @@
+@prefix ffonto: <http://purl.org/ffonto#> .
+@prefix ffv: <http://purl.org/ffonto/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+<http://purl.org/ffonto/module/weather> a owl:Ontology ;
+    dcterms:title "FFOnto weather module" ;
+    owl:imports <http://purl.org/ffonto/module/core> .
+
+ffonto:WeatherStation a owl:Class ;
+    rdfs:label "WeatherStation" ;
+    rdfs:comment "NOAA GHCNh station." ;
+    rdfs:subClassOf geo:Feature,
+        sosa:Platform .
+
+ffonto:WeatherObservation a owl:Class ;
+    rdfs:label "WeatherObservation" ;
+    rdfs:comment "Values reported by one station at one time." .
+
+ffonto:observedByStation a owl:ObjectProperty ;
+    rdfs:comment "Station that reported the values." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range ffonto:WeatherStation .
+
+ffonto:observedAt a owl:DatatypeProperty ;
+    rdfs:comment "Observation time." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:dateTime .
+
+ffonto:temperatureC a owl:DatatypeProperty ;
+    rdfs:comment "Air temperature, degrees Celsius." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:relativeHumidityPct a owl:DatatypeProperty ;
+    rdfs:comment "Relative humidity, percent." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:windSpeedMs a owl:DatatypeProperty ;
+    rdfs:comment "Wind speed, metres per second." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:windDirectionDeg a owl:DatatypeProperty ;
+    rdfs:comment "Direction the wind comes from, degrees." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:windGustMs a owl:DatatypeProperty ;
+    rdfs:comment "Wind gust, metres per second." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:precipitationMm a owl:DatatypeProperty ;
+    rdfs:comment "Precipitation, millimetres." ;
+    rdfs:domain ffonto:WeatherObservation ;
+    rdfs:range xsd:decimal .
+
+ffonto:Forecast a owl:Class ;
+    rdfs:label "Forecast" ;
+    rdfs:comment "A forecast of weather values. Declared from the module design; no data yet." .

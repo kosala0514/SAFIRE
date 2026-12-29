@@ -1,0 +1,72 @@
+@prefix ffonto: <http://purl.org/ffonto#> .
+@prefix ffv: <http://purl.org/ffonto/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+<http://purl.org/ffonto/module/danger> a owl:Ontology ;
+    dcterms:title "FFOnto danger module" ;
+    owl:imports <http://purl.org/ffonto/module/core>, <http://purl.org/ffonto/module/weather>, <http://purl.org/ffonto/module/fuel> .
+
+ffonto:FireWeatherIndexComponent a owl:Class ;
+    rdfs:label "FireWeatherIndexComponent" ;
+    rdfs:comment "Fire weather index or one of its sub-components." .
+
+ffonto:FFMC a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "FFMC" ;
+    rdfs:comment "Fine Fuel Moisture Code." .
+
+ffonto:DMC a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "DMC" ;
+    rdfs:comment "Duff Moisture Code." .
+
+ffonto:DC a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "DC" ;
+    rdfs:comment "Drought Code." .
+
+ffonto:ISI a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "ISI" ;
+    rdfs:comment "Initial Spread Index." .
+
+ffonto:BUI a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "BUI" ;
+    rdfs:comment "Buildup Index." .
+
+ffonto:FWI a owl:Class ;
+    rdfs:subClassOf ffonto:FireWeatherIndexComponent ;
+    rdfs:label "FWI" ;
+    rdfs:comment "Fire Weather Index." .
+
+ffonto:DangerClass a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "DangerClass" ;
+    rdfs:comment "Fire danger rating class." .
+
+ffonto:CrownFire a owl:Class ;
+    rdfs:label "CrownFire" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:DangerCell a owl:Class ;
+    rdfs:subClassOf ffonto:Area ;
+    rdfs:label "DangerCell" ;
+    rdfs:comment "Grid cell with a danger rating. Declared from the module design; no data yet." .
+
+ffonto:indexValue a owl:DatatypeProperty ;
+    rdfs:comment "Value of an FWI System code or index." ;
+    rdfs:domain ffonto:FireWeatherIndexComponent ;
+    rdfs:range xsd:decimal .
+
+ffonto:dangerClass a owl:ObjectProperty ;
+    rdfs:comment "Danger class of an FWI value." ;
+    rdfs:domain ffonto:FWI ;
+    rdfs:range ffonto:DangerClass .

@@ -1,0 +1,115 @@
+@prefix ffonto: <http://purl.org/ffonto#> .
+@prefix ffv: <http://purl.org/ffonto/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+<http://purl.org/ffonto/module/detection> a owl:Ontology ;
+    dcterms:title "FFOnto detection module" ;
+    owl:imports <http://purl.org/ffonto/module/core>, <http://purl.org/ffonto/module/event> .
+
+ffonto:ThermalHotspot a owl:Class ;
+    rdfs:label "ThermalHotspot" ;
+    rdfs:comment "A FIRMS thermal detection. Not necessarily a wildfire." ;
+    rdfs:subClassOf geo:Feature .
+
+ffonto:Satellite a owl:Class ;
+    rdfs:label "Satellite" ;
+    rdfs:comment "Satellite carrying a fire sensor." ;
+    rdfs:subClassOf sosa:Platform .
+
+ffonto:Instrument a owl:Class ;
+    rdfs:label "Instrument" ;
+    rdfs:comment "VIIRS or MODIS." ;
+    rdfs:subClassOf sosa:Sensor .
+
+ffonto:ConfidenceClass a owl:Class ;
+    rdfs:label "ConfidenceClass" ;
+    rdfs:subClassOf skos:Concept .
+
+ffonto:DayNight a owl:Class ;
+    rdfs:label "DayNight" ;
+    rdfs:subClassOf skos:Concept .
+
+ffonto:HotspotType a owl:Class ;
+    rdfs:label "HotspotType" ;
+    rdfs:subClassOf skos:Concept .
+
+ffonto:detectedBySatellite a owl:ObjectProperty ;
+    rdfs:comment "Satellite that made the detection." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:Satellite .
+
+ffonto:detectedByInstrument a owl:ObjectProperty ;
+    rdfs:comment "Sensor that made the detection." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:Instrument .
+
+ffonto:acquiredAt a owl:DatatypeProperty ;
+    rdfs:comment "Satellite acquisition time." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:dateTime .
+
+ffonto:confidenceClass a owl:ObjectProperty ;
+    rdfs:comment "low, nominal or high." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:ConfidenceClass .
+
+ffonto:confidenceRaw a owl:DatatypeProperty ;
+    rdfs:comment "Value as published." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:string .
+
+ffonto:frpMW a owl:DatatypeProperty ;
+    rdfs:comment "Fire radiative power in megawatts." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:decimal .
+
+ffonto:brightnessK a owl:DatatypeProperty ;
+    rdfs:comment "Primary brightness temperature in kelvin (VIIRS I4 or MODIS)." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:decimal .
+
+ffonto:scanKm a owl:DatatypeProperty ;
+    rdfs:comment "Pixel size along scan." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:decimal .
+
+ffonto:trackKm a owl:DatatypeProperty ;
+    rdfs:comment "Pixel size along track." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range xsd:decimal .
+
+ffonto:dayNight a owl:ObjectProperty ;
+    rdfs:comment "D or N." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:DayNight .
+
+ffonto:hotspotType a owl:ObjectProperty ;
+    rdfs:comment "0 vegetation fire, 1 volcano, 2 other static land source, 3 offshore." ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:HotspotType .
+
+ffonto:afterContainment a owl:DatatypeProperty ;
+    rdfs:comment "Detected after the containment time." ;
+    rdfs:domain ffonto:HotspotAssociation ;
+    rdfs:range xsd:boolean .
+
+ffonto:HotspotAssociation a owl:Class ;
+    rdfs:subClassOf ffonto:ProximityLink ;
+    rdfs:label "HotspotAssociation" ;
+    rdfs:comment "Link between a fire perimeter and a hotspot." .
+
+ffonto:NonWildfireEvidence a owl:Class ;
+    rdfs:label "NonWildfireEvidence" ;
+    rdfs:comment "Evidence that a detection is not a wildfire. Declared from the module design; no data yet." .
+
+ffonto:hasNonWildfireEvidence a owl:ObjectProperty ;
+    rdfs:domain ffonto:ThermalHotspot ;
+    rdfs:range ffonto:NonWildfireEvidence ;
+    rdfs:comment "Evidence against a wildfire." .

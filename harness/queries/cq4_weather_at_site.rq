@@ -1,0 +1,123 @@
+# Per variable: nearest station to site S within r km and h hours of T
+# Change the values in VALUES to test other inputs.
+PREFIX ffonto: <http://purl.org/ffonto#>
+PREFIX ffv: <http://purl.org/ffonto/vocab#>
+PREFIX fire: <http://purl.org/ffonto/data/fire/>
+PREFIX hotspot: <http://purl.org/ffonto/data/hotspot/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX fn: <http://www.ontotext.com/sparql/functions/>
+
+SELECT * WHERE {
+  {
+    SELECT ("temperature (C)" AS ?variable) ?value ?stationName ?stationKm ?observedAt ?minutesFromT ?method ?source
+    WHERE {
+      VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 50.0) }
+      BIND(4 AS ?hours)
+      ?station a ffonto:WeatherStation ; rdfs:label ?stationName .
+  ?station geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+      FILTER(?siteKm <= ?r)
+      ?obs ffonto:observedByStation ?station ; ffonto:temperatureC ?value ; ffonto:observedAt ?observedAt ;
+           ffonto:usedMethod/skos:prefLabel ?method ; ffonto:fromSource/skos:prefLabel ?source .
+      BIND(ABS(fn:secondsBetween(?observedAt, ?T)) / 60 AS ?minutesFromT)
+      FILTER(?minutesFromT <= ?hours * 60)
+      BIND(ROUND(?siteKm * 100) / 100 AS ?stationKm)
+    }
+    ORDER BY ?stationKm ?minutesFromT
+    LIMIT 1
+  }
+  UNION
+  {
+    SELECT ("relative humidity (%)" AS ?variable) ?value ?stationName ?stationKm ?observedAt ?minutesFromT ?method ?source
+    WHERE {
+      VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 50.0) }
+      BIND(4 AS ?hours)
+      ?station a ffonto:WeatherStation ; rdfs:label ?stationName .
+  ?station geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+      FILTER(?siteKm <= ?r)
+      ?obs ffonto:observedByStation ?station ; ffonto:relativeHumidityPct ?value ; ffonto:observedAt ?observedAt ;
+           ffonto:usedMethod/skos:prefLabel ?method ; ffonto:fromSource/skos:prefLabel ?source .
+      BIND(ABS(fn:secondsBetween(?observedAt, ?T)) / 60 AS ?minutesFromT)
+      FILTER(?minutesFromT <= ?hours * 60)
+      BIND(ROUND(?siteKm * 100) / 100 AS ?stationKm)
+    }
+    ORDER BY ?stationKm ?minutesFromT
+    LIMIT 1
+  }
+  UNION
+  {
+    SELECT ("wind speed (m/s)" AS ?variable) ?value ?stationName ?stationKm ?observedAt ?minutesFromT ?method ?source
+    WHERE {
+      VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 50.0) }
+      BIND(4 AS ?hours)
+      ?station a ffonto:WeatherStation ; rdfs:label ?stationName .
+  ?station geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+      FILTER(?siteKm <= ?r)
+      ?obs ffonto:observedByStation ?station ; ffonto:windSpeedMs ?value ; ffonto:observedAt ?observedAt ;
+           ffonto:usedMethod/skos:prefLabel ?method ; ffonto:fromSource/skos:prefLabel ?source .
+      BIND(ABS(fn:secondsBetween(?observedAt, ?T)) / 60 AS ?minutesFromT)
+      FILTER(?minutesFromT <= ?hours * 60)
+      BIND(ROUND(?siteKm * 100) / 100 AS ?stationKm)
+    }
+    ORDER BY ?stationKm ?minutesFromT
+    LIMIT 1
+  }
+  UNION
+  {
+    SELECT ("wind direction (deg)" AS ?variable) ?value ?stationName ?stationKm ?observedAt ?minutesFromT ?method ?source
+    WHERE {
+      VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 50.0) }
+      BIND(4 AS ?hours)
+      ?station a ffonto:WeatherStation ; rdfs:label ?stationName .
+  ?station geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+      FILTER(?siteKm <= ?r)
+      ?obs ffonto:observedByStation ?station ; ffonto:windDirectionDeg ?value ; ffonto:observedAt ?observedAt ;
+           ffonto:usedMethod/skos:prefLabel ?method ; ffonto:fromSource/skos:prefLabel ?source .
+      BIND(ABS(fn:secondsBetween(?observedAt, ?T)) / 60 AS ?minutesFromT)
+      FILTER(?minutesFromT <= ?hours * 60)
+      BIND(ROUND(?siteKm * 100) / 100 AS ?stationKm)
+    }
+    ORDER BY ?stationKm ?minutesFromT
+    LIMIT 1
+  }
+  UNION
+  {
+    SELECT ("precipitation (mm)" AS ?variable) ?value ?stationName ?stationKm ?observedAt ?minutesFromT ?method ?source
+    WHERE {
+      VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 50.0) }
+      BIND(4 AS ?hours)
+      ?station a ffonto:WeatherStation ; rdfs:label ?stationName .
+  ?station geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+      FILTER(?siteKm <= ?r)
+      ?obs ffonto:observedByStation ?station ; ffonto:precipitationMm ?value ; ffonto:observedAt ?observedAt ;
+           ffonto:usedMethod/skos:prefLabel ?method ; ffonto:fromSource/skos:prefLabel ?source .
+      BIND(ABS(fn:secondsBetween(?observedAt, ?T)) / 60 AS ?minutesFromT)
+      FILTER(?minutesFromT <= ?hours * 60)
+      BIND(ROUND(?siteKm * 100) / 100 AS ?stationKm)
+    }
+    ORDER BY ?stationKm ?minutesFromT
+    LIMIT 1
+  }
+}

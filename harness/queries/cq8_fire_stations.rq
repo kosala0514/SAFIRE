@@ -1,0 +1,25 @@
+# Fire stations inside perimeter of E or within r km, nearest first (r <= 10)
+# Change the values in VALUES to test other inputs.
+PREFIX ffonto: <http://purl.org/ffonto#>
+PREFIX ffv: <http://purl.org/ffonto/vocab#>
+PREFIX fire: <http://purl.org/ffonto/data/fire/>
+PREFIX hotspot: <http://purl.org/ffonto/data/hotspot/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX fn: <http://www.ontotext.com/sparql/functions/>
+
+SELECT ?rank ?type ?name ?city ?distanceKm ?relation
+WHERE {
+  VALUES (?fire ?r) { (fire:6AD80DE9-CD41-40D3-8939-A86CCF775981 10.0) }
+  VALUES ?type { ffonto:FireStation }
+  ?link ffonto:referenceFeature ?fire ; ffonto:linkedFeature ?place ;
+        ffonto:distanceKm ?distanceKm ; ffonto:spatialRelation ?rel ;
+        ffonto:measuredFrom ffv:FromPerimeter ; ffonto:distanceRank ?rank .
+  ?place a ?type ; rdfs:label ?name .
+  OPTIONAL { ?place ffonto:city ?city }
+  ?rel skos:prefLabel ?relation .
+  FILTER(?distanceKm <= ?r)
+}
+ORDER BY ?distanceKm

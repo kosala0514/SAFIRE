@@ -1,0 +1,141 @@
+@prefix ffonto: <http://purl.org/ffonto#> .
+@prefix ffv: <http://purl.org/ffonto/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+<http://purl.org/ffonto/module/event> a owl:Ontology ;
+    dcterms:title "FFOnto event module" ;
+    owl:imports <http://purl.org/ffonto/module/core> .
+
+ffonto:FireIncident a owl:Class ;
+    rdfs:label "FireIncident" ;
+    rdfs:comment "A recorded fire." ;
+    rdfs:subClassOf geo:Feature .
+
+ffonto:Wildfire a owl:Class ;
+    rdfs:label "Wildfire" ;
+    rdfs:comment "Incident type category WF." ;
+    rdfs:subClassOf ffonto:FireIncident .
+
+ffonto:FireComplex a owl:Class ;
+    rdfs:label "FireComplex" ;
+    rdfs:comment "Incident type category CX." ;
+    rdfs:subClassOf ffonto:FireIncident .
+
+ffonto:FirePerimeter a owl:Class ;
+    rdfs:label "FirePerimeter" ;
+    rdfs:comment "Mapped footprint of a fire, often a final perimeter, not the extent at a given time." ;
+    rdfs:subClassOf geo:Feature .
+
+ffonto:FireBehavior a owl:Class ;
+    rdfs:label "FireBehavior" ;
+    rdfs:subClassOf skos:Concept .
+
+ffonto:hasPerimeter a owl:ObjectProperty ;
+    rdfs:comment "Mapped footprint of the fire." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range ffonto:FirePerimeter .
+
+ffonto:uniqueFireIdentifier a owl:DatatypeProperty ;
+    rdfs:comment "UniqueFireIdentifier." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:string .
+
+ffonto:discoveredAt a owl:DatatypeProperty ;
+    rdfs:comment "FireDiscoveryDateTime." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:dateTime .
+
+ffonto:containedAt a owl:DatatypeProperty ;
+    rdfs:comment "ContainmentDateTime." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:dateTime .
+
+ffonto:sizeHa a owl:DatatypeProperty ;
+    rdfs:comment "IncidentSize in hectares." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:decimal .
+
+ffonto:percentContained a owl:DatatypeProperty ;
+    rdfs:comment "PercentContained, 0 to 100." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:decimal .
+
+ffonto:fireBehavior a owl:ObjectProperty ;
+    rdfs:comment "FireBehaviorGeneral." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range ffonto:FireBehavior .
+
+ffonto:areaHa a owl:DatatypeProperty ;
+    rdfs:comment "Area computed from the geometry." ;
+    rdfs:domain ffonto:FirePerimeter ;
+    rdfs:range xsd:decimal .
+
+ffonto:mappedAt a owl:DatatypeProperty ;
+    rdfs:comment "poly_PolygonDateTime." ;
+    rdfs:domain ffonto:FirePerimeter ;
+    rdfs:range xsd:dateTime .
+
+ffonto:geometryRepaired a owl:DatatypeProperty ;
+    rdfs:comment "True if preprocessing repaired the polygon." ;
+    rdfs:domain ffonto:FirePerimeter ;
+    rdfs:range xsd:boolean .
+
+ffonto:PrescribedBurn a owl:Class ;
+    rdfs:subClassOf ffonto:FireIncident ;
+    rdfs:label "PrescribedBurn" ;
+    rdfs:comment "Incident type category RX." .
+
+ffonto:FireFront a owl:Class ;
+    rdfs:label "FireFront" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:BurnedArea a owl:Class ;
+    rdfs:subClassOf ffonto:Area ;
+    rdfs:label "BurnedArea" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:IncidentReport a owl:Class ;
+    rdfs:label "IncidentReport" ;
+    rdfs:comment "A report about an incident. Declared from the module design; no data yet." .
+
+ffonto:ContainmentStatus a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "ContainmentStatus" ;
+    rdfs:comment "Containment state of a fire." .
+
+ffonto:reportsOn a owl:ObjectProperty ;
+    rdfs:domain ffonto:IncidentReport ;
+    rdfs:range ffonto:FireIncident ;
+    rdfs:comment "Incident described." .
+
+ffonto:containmentStatus a owl:ObjectProperty ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range ffonto:ContainmentStatus ;
+    rdfs:comment "Derived from containment, control and out dates." .
+
+ffonto:controlledAt a owl:DatatypeProperty ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "ControlDateTime." .
+
+ffonto:outAt a owl:DatatypeProperty ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "FireOutDateTime." .
+
+ffonto:fireYear a owl:DatatypeProperty ;
+    rdfs:comment "Year of the fire, for records without a discovery time." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range xsd:integer .
+
+ffonto:sameFireAs a owl:ObjectProperty ;
+    rdfs:comment "Record of probably the same fire in another source. Not owl:sameAs: the match is not certain." ;
+    rdfs:domain ffonto:FireIncident ;
+    rdfs:range ffonto:FireIncident .

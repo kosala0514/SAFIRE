@@ -1,0 +1,32 @@
+# Hotspots within r km of site S in the t hours before T
+# Change the values in VALUES to test other inputs.
+PREFIX ffonto: <http://purl.org/ffonto#>
+PREFIX ffv: <http://purl.org/ffonto/vocab#>
+PREFIX fire: <http://purl.org/ffonto/data/fire/>
+PREFIX hotspot: <http://purl.org/ffonto/data/hotspot/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX fn: <http://www.ontotext.com/sparql/functions/>
+
+SELECT ?hotspot ?lat ?lon ?time ?satellite ?confidence ?frpMW ?hotspotType (ROUND(?siteKm * 100) / 100 AS ?distanceKm)
+WHERE {
+  VALUES (?sLat ?sLon ?T ?r) { (39.72982 -120.12423 "2026-07-16T00:00:00Z"^^xsd:dateTime 5.0) }
+  BIND(?T - "PT48H"^^xsd:dayTimeDuration AS ?start)
+  ?hotspot a ffonto:ThermalHotspot ; ffonto:acquiredAt ?time .
+  FILTER(?time >= ?start && ?time < ?T)
+  ?hotspot geo:hasGeometry/geo:asWKT ?wkt .
+  BIND(STRBEFORE(STRAFTER(STR(?wkt), "("), ")") AS ?xy)
+  BIND((xsd:double(STRBEFORE(?xy, " ")) - ?sLon) * 111.32 * fn:cos(fn:toRadians(?sLat)) AS ?dx)
+  BIND((xsd:double(STRAFTER(?xy, " ")) - ?sLat) * 110.95 AS ?dy)
+  BIND(fn:sqrt(?dx * ?dx + ?dy * ?dy) AS ?siteKm)
+  FILTER(?siteKm <= ?r)
+  BIND(STRBEFORE(?xy, " ") AS ?lon)
+  BIND(STRAFTER(?xy, " ") AS ?lat)
+  ?hotspot ffonto:detectedBySatellite/skos:prefLabel ?satellite .
+  OPTIONAL { ?hotspot ffonto:confidenceClass/skos:prefLabel ?confidence }
+  OPTIONAL { ?hotspot ffonto:frpMW ?frpMW }
+  OPTIONAL { ?hotspot ffonto:hotspotType/skos:prefLabel ?hotspotType }
+}
+ORDER BY ?time

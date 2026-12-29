@@ -1,0 +1,27 @@
+# Discovery time, first hotspot within d km of fire E (d <= 1)
+# Change the values in VALUES to test other inputs.
+PREFIX ffonto: <http://purl.org/ffonto#>
+PREFIX ffv: <http://purl.org/ffonto/vocab#>
+PREFIX fire: <http://purl.org/ffonto/data/fire/>
+PREFIX hotspot: <http://purl.org/ffonto/data/hotspot/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX fn: <http://www.ontotext.com/sparql/functions/>
+
+SELECT ?name ?discovered ?firstHotspotTime ?satellite ?hotspot ?distanceKm
+WHERE {
+  VALUES (?fire ?d) { (fire:6AD80DE9-CD41-40D3-8939-A86CCF775981 1.0) }
+  ?fire rdfs:label ?name .
+  OPTIONAL { ?fire ffonto:discoveredAt ?discovered }
+  OPTIONAL {
+    ?link a ffonto:HotspotAssociation ; ffonto:referenceFeature ?fire ;
+          ffonto:linkedFeature ?hotspot ; ffonto:distanceKm ?distanceKm .
+    FILTER(?distanceKm <= ?d)
+    ?hotspot ffonto:acquiredAt ?firstHotspotTime ;
+             ffonto:detectedBySatellite/skos:prefLabel ?satellite .
+  }
+}
+ORDER BY ?firstHotspotTime ?distanceKm
+LIMIT 1

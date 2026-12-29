@@ -1,0 +1,42 @@
+# Hotspot count and FRP: last t hours vs the t hours before, per sensor (10% band = stable)
+# Change the values in VALUES to test other inputs.
+PREFIX ffonto: <http://purl.org/ffonto#>
+PREFIX ffv: <http://purl.org/ffonto/vocab#>
+PREFIX fire: <http://purl.org/ffonto/data/fire/>
+PREFIX hotspot: <http://purl.org/ffonto/data/hotspot/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX fn: <http://www.ontotext.com/sparql/functions/>
+
+SELECT ?sensor ?prevCount ?lastCount ?countTrend ?prevFRP ?lastFRP ?frpTrend
+WHERE {
+  {
+    SELECT ?sensor
+      (SUM(IF(BOUND(?time) && ?time >= ?mid, 1, 0)) AS ?lastCount)
+      (SUM(IF(BOUND(?time) && ?time <  ?mid, 1, 0)) AS ?prevCount)
+      (SUM(IF(BOUND(?time) && ?time >= ?mid, ?frp, 0)) AS ?lastFRP)
+      (SUM(IF(BOUND(?time) && ?time <  ?mid, ?frp, 0)) AS ?prevFRP)
+    WHERE {
+      VALUES (?fire ?T ?window) { (fire:6AD80DE9-CD41-40D3-8939-A86CCF775981 "2026-07-16T00:00:00Z"^^xsd:dateTime "PT48H"^^xsd:dayTimeDuration) }
+      VALUES ?sensor { ffv:MODIS ffv:VIIRS }
+      BIND(?T - ?window AS ?mid)
+      BIND(?mid - ?window AS ?start)
+      OPTIONAL {
+        ?link a ffonto:HotspotAssociation ; ffonto:referenceFeature ?fire ; ffonto:linkedFeature ?h .
+        ?h ffonto:detectedByInstrument ?sensor ; ffonto:acquiredAt ?time .
+        OPTIONAL { ?h ffonto:frpMW ?f }
+        FILTER(?time >= ?start && ?time < ?T)
+      }
+      BIND(COALESCE(?f, 0) AS ?frp)
+    }
+    GROUP BY ?sensor
+  }
+  BIND(IF(?lastCount + ?prevCount = 0, "no detections",
+       IF(?lastCount > ?prevCount * 1.1, "increasing",
+       IF(?lastCount < ?prevCount * 0.9, "decreasing", "stable"))) AS ?countTrend)
+  BIND(IF(?lastCount + ?prevCount = 0, "no detections",
+       IF(?lastFRP > ?prevFRP * 1.1, "increasing",
+       IF(?lastFRP < ?prevFRP * 0.9, "decreasing", "stable"))) AS ?frpTrend)
+}

@@ -1,0 +1,30 @@
+@prefix ffonto: <http://purl.org/ffonto#> .
+@prefix ffv: <http://purl.org/ffonto/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+<http://purl.org/ffonto/module/projection> a owl:Ontology ;
+    dcterms:title "FFOnto projection module" ;
+    owl:imports <http://purl.org/ffonto/module/core>, <http://purl.org/ffonto/module/event>, <http://purl.org/ffonto/module/weather>, <http://purl.org/ffonto/module/assets> .
+
+ffonto:ArrivalTime a owl:Class ;
+    rdfs:label "ArrivalTime" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:RoadDistance a owl:Class ;
+    rdfs:label "RoadDistance" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:Reachability a owl:Class ;
+    rdfs:label "Reachability" ;
+    rdfs:comment "Declared from the module design; no data yet." .
+
+ffonto:RoadCutOff a owl:Class ;
+    rdfs:label "RoadCutOff" ;
+    rdfs:comment "Declared from the module design; no data yet." .
