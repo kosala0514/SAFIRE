@@ -59,6 +59,12 @@ def _stated_time(question: str) -> str | None:
         return ""
 
 
+def _written(question: str, unit: str) -> float | None:
+    """The number written before a unit, if the question holds exactly one such value."""
+    found = {float(n) for n in re.findall(rf"(?<![\d.:])(\d+(?:\.\d+)?)[\s-]*(?:{unit})\b", question, re.I)}
+    return found.pop() if len(found) == 1 else None
+
+
 def _coordinates(question: str) -> tuple[float, float] | None:
     found = re.search(r"(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)", question)
     return (float(found[1]), float(found[2])) if found else None
@@ -108,9 +114,16 @@ def plan(model, question: str) -> dict:
                 ask.append("which detection (an id like HS0000001)")
 
     names = {"r": "radius_km", "d": "distance_km", "t": "window_hours"}
+    distances = [n for n in query.defaults if n in ("r", "d")]
     for name, default in query.defaults.items():
-        given = raw.get(names[name])
-        if _stated(given, question):
+        # Code reads the value where the unit can only mean one thing; otherwise the model's is checked.
+        written = None
+        if name in ("t", "h"):
+            written = _written(question, "hours?|hrs?|h")
+        elif len(distances) == 1:
+            written = _written(question, "km|kilomet(?:re|er)s?")
+        given = written if written is not None else raw.get(names.get(name))
+        if written is not None or _stated(given, question):
             low = query.minima.get(name)
             if not 0 < given <= query.maxima[name] or (low and given < low):
                 bottom = f"at least {low:g}" if low else "above 0"
@@ -119,7 +132,7 @@ def plan(model, question: str) -> dict:
             values[name] = given
         else:
             values[name] = default
-            used.append(f"{name} = {default:g}{' h' if name == 't' else ' km'}")
+            used.append(f"{name} = {default:g}{' h' if name in ('t', 'h') else ' km'}")
     if ask:
         return {"status": "unclear", "reply": f"Please tell me {' and '.join(ask)}."}
     return {"query": query.id, "values": values, "fire_text": fire_text, "defaults_used": used}

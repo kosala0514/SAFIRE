@@ -23,7 +23,7 @@ class Model(Protocol):
 class Llama:
     def __init__(self, model: str | None = None, host: str = config.OLLAMA_HOST, num_ctx: int = 16384,
                  timeout: float = 600.0):
-        self.name = model or "llama3.1:8b"
+        self.name = model or "qwen2.5:14b"
         self.host, self.num_ctx, self.timeout = host.rstrip("/"), num_ctx, timeout
 
     def complete(self, system: str, user: str, schema: dict) -> dict:

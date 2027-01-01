@@ -61,3 +61,13 @@ def test_errors_keep_code_and_retry(tools):
     with pytest.raises(ToolError) as error:
         tools.call("run_competency_query", query_id="cq99", values={})
     assert error.value.code == "unknown_query" and not error.value.retry
+
+
+@pytest.mark.parametrize("query, values", [
+    ("cq1", {"d": 1.0}), ("cq3", {"time": "2026-07-04T00:00:00+00:00", "t": 48}), ("cq5", {"r": 10.0}),
+    ("cq8", {"r": 10.0}),
+])
+def test_fire_without_a_perimeter(tools, query, values):
+    result = run(tools, query, values, "LAC-228723 2026")
+    assert "status" not in result, result
+    assert result["evidence"] and result["notice"] and "d" not in result["shown"]

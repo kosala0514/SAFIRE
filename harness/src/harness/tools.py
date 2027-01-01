@@ -111,12 +111,8 @@ class Tools:
             found_year = (fire.get("discovered") or "")[:4]
             if _clean(fire["name"]) != _clean(text) or (year and found_year != year.group()):
                 continue
-            # Only cq1 and the queries about places or activity say whether there is a perimeter.
-            rows = self._send("run_competency_query",
-                              {"query_id": "cq1", "values": {"fire": fire["id"]}})["rows"]
             matches.append({"id": fire["id"], "name": fire["name"], "county": fire.get("county") or "county unknown",
-                            "year": found_year or "year unknown",
-                            "has_perimeter": bool(rows and rows[0].get("hasPerimeter"))})
+                            "year": found_year or "year unknown"})
         return sorted(matches, key=lambda m: (m["year"], m["county"], m["id"]))
 
     def _run_competency_query(self, query_id: str, values: dict) -> dict:

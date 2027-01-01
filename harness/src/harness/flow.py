@@ -74,7 +74,7 @@ def build_flow(model, tools):
 
     def finalize_step(state: State) -> dict:
         result, planned = state["result"], state["planned"]
-        lines = [state["note"]] if state.get("note") else []
+        lines = [x for x in (result["notice"], state.get("note")) if x]
         lines += [f"{s['text']} [{', '.join(s['cites'])}]" for s in state["sentences"]]
         if result["rule"]:
             lines.append(f"Rule used: {result['rule']}")

@@ -4,7 +4,6 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from . import catalogue
-from .plan import CANT
 from .tools import ToolError
 
 FFONTO = "http://purl.org/ffonto"
@@ -23,7 +22,9 @@ def _short(value: str) -> str:
 
 def _evidence(rows: list[dict], ids: list[str], source: str) -> list[dict]:
     return [{"id": f"E{i}", "source": source, "record_id": record_id,
-             "fields": {k: _short(str(v)) for k, v in row.items() if not str(v).startswith(FFONTO + "/data/")}}
+             # A hotspot keeps its short id, so that two seen at the same time can be told apart.
+             "fields": {k: _short(str(v)) if k != "hotspot" else str(v).rsplit("/", 1)[-1] for k, v in row.items()
+                        if k == "hotspot" or not str(v).startswith(FFONTO + "/data/")}}
             for i, (row, record_id) in enumerate(zip(rows, ids), 1)]
 
 
@@ -63,9 +64,6 @@ def execute(tools, planned: dict) -> dict:
         fire = matches[0]
         values["fire"] = fire["id"]
         shown["fire"] = f"{fire['name']} ({fire['county']}, {fire['year']})"
-        if query.perimeter_only and not fire["has_perimeter"]:
-            return {"status": "unsupported", "reply": f"{CANT} {shown['fire']} has no mapped perimeter, and "
-                    "this question cannot yet be answered from the incident point."}
     if "detection" in values:
         shown["detection"] = values["detection"]
         values["detection"] = "http://purl.org/ffonto/data/hotspot/" + values["detection"]
@@ -75,7 +73,7 @@ def execute(tools, planned: dict) -> dict:
                            values={"detection": "http://purl.org/ffonto/data/hotspot/HS0000001"})
         values["time"] = probe["latest_detection"]
         gaps.append(f"No time was given; the latest detection in the data ({values['time']}) was used.")
-    for name in ("time", "r", "d", "t"):
+    for name in ("time", "r", "d", "t", "h"):
         if name in values:
             shown[name] = str(values[name])
     if "site" in values:
@@ -83,6 +81,17 @@ def execute(tools, planned: dict) -> dict:
 
     result = tools.call("run_competency_query", query_id=query.id, values=values)
     rows, ids, rule = result["rows"], result["record_ids"], None
+    # The server says so in its limits, also when it found no rows.
+    notice = None
+    if planned["fire_text"] and any("no mapped perimeter" in x.lower() for x in result["limits"]):
+        notice = "This fire has no mapped perimeter, so the answer is measured from its incident point."
+        shown["measured from"] = "the incident point, as there is no mapped perimeter"
+        if "d" in values:  # d is a distance from a perimeter, so the server used its own radius instead
+            shown.pop("d")
+            planned["defaults_used"] = [x for x in planned["defaults_used"] if not x.startswith("d = ")]
+            radius = next((r["radiusKm"] for r in rows if r.get("radiusKm")), None)
+            if radius:
+                shown["radius"] = f"{radius} km from the incident point"
 
     if query.id == "cq3":
         try:
@@ -100,9 +109,7 @@ def execute(tools, planned: dict) -> dict:
             rows = [{**r, "distanceKm": str(by_id[r["hotspot"]])} for r in rows]
         except ToolError as exc:
             gaps.append(f"Distances are approximate; measuring failed ({exc.code}).")
-    if query.id == "cq2":
-        gaps.append("Intensity (fire radiative power) is not returned by this query.")
 
     return {"evidence": _evidence(rows, ids, query.id), "gaps": gaps, "limits": result["limits"], "shown": shown,
-            "rule": rule, "snapshot": result["snapshot"],
+            "rule": rule, "notice": notice, "snapshot": result["snapshot"],
             "data_time": _data_time(query.id, rows, values)}

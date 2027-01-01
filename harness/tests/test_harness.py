@@ -26,9 +26,8 @@ class FakeTools(Tools):
             fire = {"id": FIRE, "name": "ELEPHANT", "county": "Plumas", "discovered": "2026-07-11T00:00:00Z"}
             old = {"id": FIRE[:-1] + "2", "name": "ELEPHANT", "county": None, "discovered": "2014-01-01T00:00:00Z"}
             return {"matches": [fire, old]}
-        if arguments["values"].keys() == {"fire"} and arguments["query_id"] == "cq1":  # the perimeter look-up
-            return {"rows": [{"hasPerimeter": self.perimeter}]}
-        return {"rows": self.rows, "limits": ["Straight-line distance."], "data_snapshot": "test:1",
+        limits = ["Straight-line distance."] + ([] if self.perimeter else ["No mapped perimeter."])
+        return {"rows": self.rows, "limits": limits, "data_snapshot": "test:1",
                 "latest_detection": "2026-07-31T00:00:00Z"}
 
 
@@ -92,7 +91,6 @@ def test_empty_result_is_an_answer():
 @pytest.mark.parametrize("question, reply, tools, status, text", [
     ("Which fire stations are near the Elephant fire?", planned(), FakeTools(), "unclear", "2014"),
     ("Who won?", planned("none"), FakeTools(), "unsupported", "can't answer"),
-    (Q, planned(), FakeTools(perimeter=False), "unsupported", "no mapped perimeter"),
     (Q, planned(), FakeTools(down=True), "failed", "Cannot reach GraphDB"),
     ("Was it day or night?", planned("cq9"), FakeTools(), "unclear", "detection"),
 ])
@@ -192,3 +190,43 @@ def test_replies_are_translated():
 def test_a_year_picks_one_of_two_fires_with_the_same_name():
     assert len(FakeTools().call("resolve_entities", text="Elephant")) == 2
     assert [m["year"] for m in FakeTools().call("resolve_entities", text="the Elephant fire 2026")] == ["2026"]
+
+
+@pytest.mark.parametrize("query, question, expected", [
+    ("cq4", "Weather at site s within 20 km and 2 hours of 2026-07-16 14:00 UTC?", {"r": 20, "h": 2}),
+    ("cq4", "Weather at site s on 2026-07-16 14:00 UTC?", {"r": 50, "h": 4}),
+    ("cq1", "First hotspot within 0.5 km of the Elephant fire?", {"d": 0.5}),
+    ("cq3", "Is the Elephant fire growing over the 72 hours before 2026-07-16?", {"t": 72}),
+])
+def test_written_values_are_used_even_if_the_model_misses_them(query, question, expected):
+    from harness.plan import plan
+
+    values = plan(FakeModel(planned(query)), question)["values"]
+    assert {name: values[name] for name in expected} == expected
+
+
+def test_records_that_read_the_same_are_both_kept():
+    from harness.write import write
+
+    evidence = [{"id": "E1", "fields": {}}, {"id": "E2", "fields": {}}]
+    reply = {"sentences": [*said("Inside.", "E1")["sentences"], *said("Inside.", "E2")["sentences"],
+                           *said("Inside.", "E2")["sentences"]]}
+    assert [s["cites"] for s in write(FakeModel(reply), "?", {}, evidence)] == [["E1"], ["E2"]]
+
+
+def test_a_fire_without_a_perimeter_is_answered_from_its_incident_point():
+    row = {"name": "ELEPHANT", "discovered": "2026-07-01T17:50:00Z", "radiusKm": 5.0, "distanceKm": 2.958}
+    wrong, right = "ELEPHANT: first hotspot within 1 km.", "ELEPHANT: first hotspot within 5.0 km."
+    state = run("First hotspot within 1 km of the Elephant fire of 2026?", FakeTools([row], perimeter=False),
+                planned("cq1"), said(wrong, "E1"), said(right, "E1"))[0]
+    assert state["status"] == "answered" and state["wording"] == "model" and state["failures"] == 1
+    assert state["answer"].startswith("This fire has no mapped perimeter")
+    assert "d = 1" not in state["answer"] and "radius = 5.0 km" in state["answer"]
+
+
+def test_one_record_needs_its_name_only_once():
+    evidence = [{"id": "E1", "fields": {"name": "LAC-228723", "satellite": "NOAA-20"}}]
+    named = {"text": "LAC-228723 was recorded.", "cites": ["E1"]}
+    unnamed = {"text": "NOAA-20 detected it first.", "cites": ["E1"]}
+    assert not verify([named, unnamed], evidence, {})
+    assert verify([unnamed], evidence, {})

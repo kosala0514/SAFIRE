@@ -42,13 +42,21 @@ def verify(sentences: list[dict], evidence: list[dict], asked: dict) -> list[str
         missing = _numbers(text) - _numbers(support)
         if missing:
             problems.append(f"Numbers {sorted(missing)} are not in the cited records: {text!r}")
+        # Dates hold small numbers, so a distance is checked against the support without them.
+        undated = _numbers(re.sub(r"\d{4}-\d\d-\d\d(?:T[\d:]+)?", " ", support))
+        far = {float(n) for n in re.findall(r"(\d+(?:\.\d+)?)\s*(?:km\b|kilomet)", text)} - undated
+        if far:
+            problems.append(f"Distances {sorted(far)} km are not in the cited records: {text!r}")
         low, low_support = text.lower(), support.lower()
         for c in cites:
             value = by_id[c]["fields"].get("value")
             if value is not None and not _numbers(value) <= _numbers(text):
                 problems.append(f"The value {value} of record {c} is not stated: {text!r}")
         # A sentence about one named record must carry its name exactly as the source writes it.
-        if len(cites) == 1:
+        # With a single record there is nothing to confuse it with, so once in the answer is enough.
+        named_elsewhere = len(evidence) == 1 and any(
+            by_id[cites[0]]["fields"].get("name", "").lower() in x.get("text", "").lower() for x in sentences)
+        if len(cites) == 1 and not named_elsewhere:
             name = by_id[cites[0]]["fields"].get("name")
             if name and name.lower() not in low:
                 problems.append(f"The name '{name}' of record {cites[0]} is not written exactly: {text!r}")
