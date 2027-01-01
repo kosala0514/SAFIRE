@@ -7,6 +7,10 @@ ROOT = Path(__file__).resolve().parents[2]
 QUERIES = ROOT / "queries"
 ONTOLOGY = ROOT / "ontology"
 
+# "mcp" uses the servers of the MCP project; "builtin" the harness's own, kept for comparison.
+TOOLS = os.getenv("HARNESS_TOOLS", "mcp")
+MCP_DIR = Path(os.getenv("HARNESS_MCP_DIR", str(ROOT.parents[1] / "MCP"))).resolve()
+
 ENDPOINT = os.getenv("HARNESS_SPARQL_ENDPOINT", "http://localhost:7200/repositories/ffonto-kg-v3")
 PROVIDER = os.getenv("HARNESS_LLM", "llama")
 MODEL = os.getenv("HARNESS_MODEL")

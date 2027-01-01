@@ -111,9 +111,11 @@ def plan(model, question: str) -> dict:
     for name, default in query.defaults.items():
         given = raw.get(names[name])
         if _stated(given, question):
-            if not 0 < given <= query.maxima[name]:
+            low = query.minima.get(name)
+            if not 0 < given <= query.maxima[name] or (low and given < low):
+                bottom = f"at least {low:g}" if low else "above 0"
                 return {"status": "unclear",
-                        "reply": f"{name} must be above 0 and at most {query.maxima[name]:g}. Please ask again."}
+                        "reply": f"{name} must be {bottom} and at most {query.maxima[name]:g}. Please ask again."}
             values[name] = given
         else:
             values[name] = default

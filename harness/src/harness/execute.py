@@ -84,14 +84,14 @@ def execute(tools, planned: dict) -> dict:
     result = tools.call("run_competency_query", query_id=query.id, values=values)
     rows, ids, rule = result["rows"], result["record_ids"], None
 
-    if query.id == "cq3" and rows:
+    if query.id == "cq3":
         try:
             trend = tools.call("detect_trend", detections=rows, time=values["time"], window_hours=values["t"])
             rows, rule = trend["sensors"], trend["rule"]
+            ids = [values["fire"]] * len(rows)
         except ToolError as exc:
             gaps.append(f"The trend could not be judged ({exc.code}).")
             rows = [{k: v for k, v in r.items() if not k.endswith("Trend")} for r in rows]
-        ids = [values["fire"]] * len(rows)
     if query.id == "cq6" and rows:
         lat, lon = values["site"]
         try:

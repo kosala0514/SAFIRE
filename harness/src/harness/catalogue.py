@@ -22,6 +22,7 @@ class Query:
     maxima: dict = field(default_factory=dict)
     anchors: dict = field(default_factory=dict)              # literal text -> template
     limits: tuple[str, ...] = ()
+    minima: dict = field(default_factory=dict)
     perimeter_only: bool = False                             # cannot answer for a fire without a perimeter
 
 
@@ -36,8 +37,8 @@ QUERIES = {q.id: q for q in [
           anchors={FIRE: "{fire}"}, limits=("Intensity is only available as fire radiative power.",)),
     Query("cq3", 4, "cq3_activity_trend.rq",
           "Is the activity of a fire increasing, stable or decreasing over the last t hours?", ("fire", "time"),
-          {"t": 48}, {"t": 720}, {FIRE: "{fire}", TIME: "{time}", HOURS: "{t}"},
-          ("There are only a few satellite passes a day.",), perimeter_only=True),
+          {"t": 48}, {"t": 168}, {FIRE: "{fire}", TIME: "{time}", HOURS: "{t}"},
+          ("There are only a few satellite passes a day.",), minima={"t": 24}, perimeter_only=True),
     Query("cq4", 7, "cq4_weather_at_site.rq",
           "What temperature, humidity, wind and precipitation were observed at a site at a time?",
           ("site", "time"), anchors={POINT: "{lat} {lon}", TIME: "{time}"},
@@ -48,11 +49,11 @@ QUERIES = {q.id: q for q in [
           ("Populated places are not available.", FACILITY_NOTE), perimeter_only=True),
     Query("cq6", 16, "cq6_hotspots_near_site.rq",
           "Which satellite hotspots were detected within r km of a site in the last t hours?", ("site", "time"),
-          {"r": 5.0, "t": 48}, {"r": 100.0, "t": 720},
+          {"r": 5.0, "t": 48}, {"r": 50.0, "t": 168},
           {POINT: "{lat} {lon}", TIME: "{time}", " 5.0)": " {r})", HOURS: "{t}"}),
     Query("cq7", 17, "cq7_hotspots_near_perimeter.rq",
           "Which hotspots near a site fall inside or within d km of a wildfire perimeter?", ("site", "time"),
-          {"r": 5.0, "t": 48, "d": 1.0}, {"r": 100.0, "t": 720, "d": 1.0},
+          {"r": 5.0, "t": 48, "d": 1.0}, {"r": 50.0, "t": 168, "d": 1.0},
           {POINT: "{lat} {lon}", TIME: "{time}", " 5.0)": " {r})", HOURS: "{t}",
            "VALUES ?d { 1.0 }": "VALUES ?d { {d} }"}),
     Query("cq8", 19, "cq8_fire_stations.rq",

@@ -36,18 +36,25 @@ class Tools:
         async with Client(self.targets[server]) as client:
             return await client.call_tool(tool, arguments)
 
+    def _raw(self, tool: str, arguments: dict):
+        future = asyncio.run_coroutine_threadsafe(self._call(self.SERVER[tool], tool, arguments), self._loop)
+        return future.result(timeout=300)
+
+    def _invoke(self, tool: str, arguments: dict):
+        """One call to the harness's own servers, which wrap replies in {ok, data}."""
+        result = self._raw(tool, arguments)
+        if result.is_error:
+            raise ToolError(tool, "tool_failed", result.content[0].text, False)
+        reply = result.structured_content
+        reply = reply["result"] if set(reply) == {"result"} else reply
+        if not reply["ok"]:
+            raise ToolError(tool, **reply["error"])
+        return reply["data"]
+
     def call(self, tool: str, **arguments):
         start, code = time.perf_counter(), "ok"
         try:
-            future = asyncio.run_coroutine_threadsafe(self._call(self.SERVER[tool], tool, arguments), self._loop)
-            result = future.result(timeout=300)
-            if result.is_error:
-                raise ToolError(tool, "tool_failed", result.content[0].text, False)
-            reply = result.structured_content
-            reply = reply["result"] if set(reply) == {"result"} else reply
-            if not reply["ok"]:
-                raise ToolError(tool, **reply["error"])
-            return reply["data"]
+            return self._invoke(tool, arguments)
         except ToolError as exc:
             code = exc.code
             raise
