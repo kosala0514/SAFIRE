@@ -1,28 +1,32 @@
 """The nine queries through the MCP project's servers. Skipped without that project or GraphDB.
 
-Row counts are checked against the harness's own tools, not against hand-checked answers.
+Row counts are those of the FFOnto-KG queries; they are not the hand-checked expected answers.
 """
 
 import pytest
 
 from harness import config
 from harness.execute import execute
-from harness.mcp_tools import McpTools, stdio
-from harness.store import Store
+from harness.tools import ToolError, Tools, stdio
 
-try:
-    Store(config.ENDPOINT, timeout=5).select("SELECT * WHERE { ?s ?p ?o } LIMIT 1")
-    READY = (config.MCP_DIR / ".venv" / "bin" / "python").exists()
-except OSError:
-    READY = False
-pytestmark = pytest.mark.skipif(not READY, reason="GraphDB or the MCP project is not available")
+def _ready() -> bool:
+    if not (config.MCP_DIR / ".venv" / "bin" / "python").exists():
+        return False
+    try:
+        Tools({"knowledge": stdio("knowledge")}).call("resolve_entities", text="Elephant")
+    except ToolError:
+        return False
+    return True
+
+
+pytestmark = pytest.mark.skipif(not _ready(), reason="GraphDB or the MCP project is not available")
 
 T, SITE = "2026-07-16T00:00:00+00:00", [39.72982, -120.12423]
 
 
 @pytest.fixture(scope="module")
 def tools():
-    return McpTools({name: stdio(name) for name in ("knowledge", "compute")})
+    return Tools({name: stdio(name) for name in ("knowledge", "compute")})
 
 
 def run(tools, query, values, fire):
@@ -54,8 +58,6 @@ def test_latest_time(tools):
 
 
 def test_errors_keep_code_and_retry(tools):
-    from harness.tools import ToolError
-
     with pytest.raises(ToolError) as error:
         tools.call("run_competency_query", query_id="cq99", values={})
     assert error.value.code == "unknown_query" and not error.value.retry

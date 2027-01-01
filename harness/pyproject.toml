@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "harness"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["langgraph>=1.3,<2", "mcp>=2.4,<3", "pydantic>=2.9", "pyproj>=3.6"]
+dependencies = ["langgraph>=1.3,<2", "mcp>=2.4,<3", "pydantic>=2.9"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

@@ -8,8 +8,6 @@ from datetime import datetime, timezone
 from . import config
 from .flow import build_flow
 from .llm import build_model
-from .mcp_tools import McpTools
-from .mcp_tools import stdio as mcp_stdio
 from .tools import Tools, stdio
 
 
@@ -30,10 +28,7 @@ def main() -> None:
     parser.add_argument("question")
     args = parser.parse_args()
     model = build_model()
-    if config.TOOLS not in ("mcp", "builtin"):
-        raise SystemExit(f"HARNESS_TOOLS={config.TOOLS!r} is not known. Use mcp or builtin.")
-    client, server = (McpTools, mcp_stdio) if config.TOOLS == "mcp" else (Tools, stdio)
-    tools = client({"knowledge": server("knowledge"), "compute": server("compute")})
+    tools = Tools({"knowledge": stdio("knowledge"), "compute": stdio("compute")})
     start = time.perf_counter()
     state = build_flow(model, tools).invoke({"question": args.question})
     log_run(state, model.name, tools, time.perf_counter() - start)

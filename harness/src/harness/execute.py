@@ -91,7 +91,6 @@ def execute(tools, planned: dict) -> dict:
             ids = [values["fire"]] * len(rows)
         except ToolError as exc:
             gaps.append(f"The trend could not be judged ({exc.code}).")
-            rows = [{k: v for k, v in r.items() if not k.endswith("Trend")} for r in rows]
     if query.id == "cq6" and rows:
         lat, lon = values["site"]
         try:
@@ -105,5 +104,5 @@ def execute(tools, planned: dict) -> dict:
         gaps.append("Intensity (fire radiative power) is not returned by this query.")
 
     return {"evidence": _evidence(rows, ids, query.id), "gaps": gaps, "limits": result["limits"], "shown": shown,
-            "rule": rule, "sparql": result["sparql"], "snapshot": result["snapshot"],
+            "rule": rule, "snapshot": result["snapshot"],
             "data_time": _data_time(query.id, rows, values)}
