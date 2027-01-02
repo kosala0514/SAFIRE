@@ -173,7 +173,10 @@ def cq1(key, d):
 def cq2(key):
     p = fires[key]["p"]
     acres = p.get("IncidentSize")
-    return {"type": {"WF": "Wildfire", "RX": "Prescribed fire", "CX": "Incident complex"}.get(
+    peak = max(fire_hotspots(key), key=lambda h: h["frpMW"], default=None)
+    return {"peak_frp_mw": peak and peak["frpMW"], "peak_frp_at": peak and iso(peak["time"]),
+            "peak_frp_sensor": peak and peak["sensor"],
+            "type": {"WF": "Wildfire", "RX": "Prescribed fire", "CX": "Incident complex"}.get(
                 p.get("IncidentTypeCategory"), p.get("IncidentTypeCategory")),
             "size_ha": None if acres is None else round(acres * 0.40468564224, 3),
             "contained_at": iso(when(p.get("ContainmentDateTime"))),
@@ -268,13 +271,14 @@ def main():
     stations = [("FireStation", "fire_stations")]
     detection = near_perimeter(e, 1.0)[0]  # a named detection: the first one linked to the test fire
     name, unknown, at = f"the {ELEPHANT.title()} fire of 2026", f"the {NO_PERIMETER} fire of 2026", "2026-07-16 00:00 UTC"
-    described = (f"the {detection['satellite']} detection at {detection['lat']}, {detection['lon']} "
+    # The harness finds a detection by its id only. HS0001547 is the graph's id for this one, not in the raw files.
+    described = (f"detection HS0001547 at {detection['lat']}, {detection['lon']} "
                  f"on {iso(detection['time'])}")
     cases = [
         ("cq1", f"When was {name} recorded as discovered, and when and by which satellite was the first hotspot "
                 "detected within 1 km of it?", cq1(e, 1.0)),
         ("cq2", f"What are the incident type, size and containment date of {name}, and its reported percent contained "
-                "and fire behaviour?", cq2(e)),
+                "and fire behaviour, and its peak fire radiative power?", cq2(e)),
         ("cq3", f"Over the 48 hours before {at}, is the activity of {name} increasing, stable or decreasing compared "
                 "with the preceding 48 hours?", cq3(e, T, 48)),
         ("cq4", f"What weather was observed at the station nearest site S within 50 km and 4 hours of {at}?",
@@ -287,7 +291,8 @@ def main():
                 "of, the mapped perimeter of a wildfire?", cq7(T, 5, 48, 1)),
         ("cq8", f"Which fire stations lie inside the mapped perimeter of {name} or within 10 km of it?",
          facilities(e, 10, stations)),
-        ("cq9", f"Was {described} recorded during the day or at night?", cq9(detection)),
+        ("cq9", f"According to the {detection['satellite']} FIRMS record, was {described} flagged as a day or night "
+                "detection?", cq9(detection)),
         ("empty", "Which satellite hotspots were detected within 5 km of site S in the 48 hours before 2026-07-05 "
                   "00:00 UTC?", cq6(datetime(2026, 7, 5, tzinfo=timezone.utc), 5, 48)),
         ("no-perimeter cq1", f"When was {unknown} recorded as discovered, and when and by which satellite was the "

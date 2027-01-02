@@ -8,7 +8,7 @@ from .tools import ToolError
 
 FFONTO = "http://purl.org/ffonto"
 # Row fields that date the record itself. CQ7 also returns the fire's discovery date, which is not one.
-TIME_FIELDS = {"cq1": ("discovered", "firstHotspotTime"), "cq2": ("containedAt",), "cq4": ("observedAt",),
+TIME_FIELDS = {"cq1": ("discovered", "firstHotspotTime"), "cq2": ("containedAt", "peakFrpAt"), "cq4": ("observedAt",),
                "cq6": ("time",), "cq7": ("time",), "cq9": ("time",)}
 
 

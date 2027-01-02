@@ -29,8 +29,11 @@
   },
   {
    "id": "cq2",
-   "question": "What are the incident type, size and containment date of the Elephant fire of 2026, and its reported percent contained and fire behaviour?",
+   "question": "What are the incident type, size and containment date of the Elephant fire of 2026, and its reported percent contained and fire behaviour, and its peak fire radiative power?",
    "expected": {
+    "peak_frp_mw": 516.8,
+    "peak_frp_at": "2026-07-11T23:01:00Z",
+    "peak_frp_sensor": "MODIS",
     "type": "Wildfire",
     "size_ha": 5637.271,
     "contained_at": "2026-08-01T01:00:00Z",
@@ -275,7 +278,7 @@
   },
   {
    "id": "cq9",
-   "question": "Was the NOAA-20 detection at 39.70293, -120.19848 on 2026-07-11T21:22:00Z recorded during the day or at night?",
+   "question": "According to the NOAA-20 FIRMS record, was detection HS0001547 at 39.70293, -120.19848 on 2026-07-11T21:22:00Z flagged as a day or night detection?",
    "expected": {
     "time": "2026-07-11T21:22:00Z",
     "satellite": "NOAA-20",

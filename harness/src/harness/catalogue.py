@@ -20,7 +20,7 @@ QUERIES = {q.id: q for q in [
           defaults={"d": 1.0},
           maxima={"d": 1.0}),
     Query("cq2",
-          "What are the incident type, size and containment date of wildfire incident E, and its reported percent contained and fire behaviour where available?",
+          "What are the incident type, size and containment date of wildfire incident E, and its reported percent contained and fire behaviour where available, and its intensity as the peak fire radiative power?",
           ("fire",)),
     Query("cq3",
           "Over the t hours before T (t ≥ 24), is the activity of wildfire incident E increasing, stable or decreasing compared with the preceding t hours, judged by hotspot count and total fire radiative power for each sensor type?",

@@ -13,7 +13,7 @@ MODEL = os.getenv("HARNESS_MODEL")
 OLLAMA_HOST = os.getenv("HARNESS_OLLAMA_HOST", "http://localhost:11434")
 RUN_LOG = Path(os.getenv("HARNESS_RUN_LOG", str(ROOT / "runs" / "runs.jsonl")))
 
-MIN_DETECTIONS = int(os.getenv("HARNESS_MIN_DETECTIONS", "3"))  # OPEN: fewest detections for a trend
+MIN_DETECTIONS = int(os.getenv("HARNESS_MIN_DETECTIONS", "3"))  # fewest detections for a trend
 MAX_MODEL_RECORDS = 30  # larger results are listed as evidence without model wording
 
 # OPEN: how place text becomes a location. Coordinates in the question always work.

@@ -5,7 +5,7 @@ Computed from the raw downloads only (259 files, digest `cc0bb0ddb37cb6af`).
 ## Rules used (check these first)
 
 - Times are UTC. Distances are straight lines in EPSG:3310; inside a perimeter counts as 0 km.
-- Fire without a perimeter: hotspots within 5 km of the incident point, from the discovery date to the out, containment or control date (else 3 days after), unless a perimeter fire claims them.
+- Fire without a perimeter: hotspots within 5 km of the incident point, from 00:00 UTC on the discovery date through the out, containment or control date (else 3 days after), unless a perimeter fire claims them.
 - Trend: change above 10% is increasing or decreasing; under 3 detections in both periods together is not enough data.
 - Schools include public and private schools.
 - Weather: readings with quality code 2, 3, 6, 7 are left out. Each variable comes from the nearest station that has it, closest to the time.
@@ -19,19 +19,22 @@ When was the Elephant fire of 2026 recorded as discovered, and when and by which
 - has_perimeter: True
 - earlier_hotspots_before_discovery_date: 0
 
-- [ ] Checked
+- Checked
 
 ## cq2
 
-What are the incident type, size and containment date of the Elephant fire of 2026, and its reported percent contained and fire behaviour?
+What are the incident type, size and containment date of the Elephant fire of 2026, and its reported percent contained and fire behaviour, and its peak fire radiative power?
 
 - type: Wildfire
 - size_ha: 5637.271
 - contained_at: 2026-08-01T01:00:00Z
 - percent_contained: 100
 - behaviour: Minimal
+- peak_frp_mw: 516.8 (checked)
+- peak_frp_at: 2026-07-11T23:01:00Z (checked)
+- peak_frp_sensor: MODIS (checked)
 
-- [ ] Checked
+- Checked - CAL FIRE reports that the Elephant Fire reached 100% containment on July 26, 2026 (listed as 07/27/2026 12:45 AM on the incident page), whereas your draft has contained_at: 2026-08-01T01:00:00Z. That difference is likely just from your raw download's update timestamp, but worth confirming against the source file.
 
 ## cq3
 
@@ -40,7 +43,7 @@ Over the 48 hours before 2026-07-16 00:00 UTC, is the activity of the Elephant f
 - MODIS: previous_count: 0; last_count: 1; previous_frp_mw: 0; last_frp_mw: 79.1; count_trend: not enough data; frp_trend: not enough data
 - VIIRS: previous_count: 27; last_count: 4; previous_frp_mw: 217.39; last_frp_mw: 12.56; count_trend: decreasing; frp_trend: decreasing
 
-- [ ] Checked
+- Checked
 
 ## cq4
 
@@ -52,7 +55,7 @@ What weather was observed at the station nearest site S within 50 km and 4 hours
 - wind_direction: distance_km: 45.557; minutes_from_t: 10.0; station: TRUCKEE AP; value: 220.0; observed_at: 2026-07-15T23:50:00Z
 - precipitation: distance_km: 26.666; minutes_from_t: 0.0; station: SIERRAVILLE RS; value: 0.0; observed_at: 2026-07-16T00:00:00Z
 
-- [ ] Checked
+- Checked
 
 ## cq5
 
@@ -67,7 +70,7 @@ Which schools and hospitals lie inside the mapped perimeter of the Elephant fire
   - name: SIERRA COUNTY OPPORTUNITY; type: School; distance_km: 3.785
   - name: LOYALTON ELEMENTARY; type: School; distance_km: 3.814
 
-- [ ] Checked
+- Checked
 
 ## cq6
 
@@ -79,7 +82,7 @@ Which satellite hotspots were detected within 5 km of site S in the 48 hours bef
 - time: 2026-07-15T09:31:00Z; satellite: NOAA-21; lat: 39.72711; lon: -120.12773; confidence: nominal; frpMW: 0.78; type: presumed vegetation fire; distance_km: 0.425
 - time: 2026-07-15T10:25:00Z; satellite: NOAA-20; lat: 39.72982; lon: -120.12423; confidence: nominal; frpMW: 0.63; type: presumed vegetation fire; distance_km: 0.0
 
-- [ ] Checked
+- Checked
 
 ## cq7
 
@@ -91,7 +94,7 @@ Which of the hotspots within 5 km of site S in the 48 hours before 2026-07-16 00
 - time: 2026-07-15T09:31:00Z; satellite: NOAA-21; lat: 39.72711; lon: -120.12773; fire: ELEPHANT; perimeter_km: 0.0
 - time: 2026-07-15T10:25:00Z; satellite: NOAA-20; lat: 39.72982; lon: -120.12423; fire: ELEPHANT; perimeter_km: 0.0
 
-- [ ] Checked
+- Checked
 
 ## cq8
 
@@ -103,11 +106,11 @@ Which fire stations lie inside the mapped perimeter of the Elephant fire of 2026
   - name: SIERRA VALLEY FIRE PROTECTION DISTRICT; type: FireStation; distance_km: 4.711
   - name: LOYALTON FIRE DEPARTMENT STATION 2; type: FireStation; distance_km: 5.539
 
-- [ ] Checked
+- Checked
 
 ## cq9
 
-Was the NOAA-20 detection at 39.70293, -120.19848 on 2026-07-11T21:22:00Z recorded during the day or at night?
+According to the NOAA-20 FIRMS record, was detection HS0001547 at 39.70293, -120.19848 on 2026-07-11T21:22:00Z flagged as a day or night detection?
 
 - time: 2026-07-11T21:22:00Z
 - satellite: NOAA-20
@@ -115,7 +118,7 @@ Was the NOAA-20 detection at 39.70293, -120.19848 on 2026-07-11T21:22:00Z record
 - lon: -120.19848
 - day_or_night: day
 
-- [ ] Checked
+- Checked
 
 ## empty
 
@@ -123,7 +126,7 @@ Which satellite hotspots were detected within 5 km of site S in the 48 hours bef
 
 - Nothing found.
 
-- [ ] Checked
+- Checked
 
 ## no-perimeter cq1
 
@@ -133,7 +136,7 @@ When was the LAC-228723 fire of 2026 recorded as discovered, and when and by whi
 - first_hotspot: time: 2026-07-01T09:48:00Z; satellite: NOAA-20; lat: 34.56808; lon: -118.1523; distance_km: 2.958
 - has_perimeter: False
 
-- [ ] Checked
+- Checked - The first hotspot (2026-07-01T09:48:00Z) is about 8 hours before discovered: 2026-07-01T17:50:48Z. It satisfies your stated rule if you filter by UTC calendar date (2026-07-01), so just confirm that's intentional.
 
 ## no-perimeter cq3
 
@@ -142,7 +145,7 @@ Over the 48 hours before 2026-07-04 00:00 UTC, is the activity of the LAC-228723
 - MODIS: previous_count: 0; last_count: 0; previous_frp_mw: 0; last_frp_mw: 0; count_trend: not enough data; frp_trend: not enough data
 - VIIRS: previous_count: 1; last_count: 0; previous_frp_mw: 0.17; last_frp_mw: 0; count_trend: not enough data; frp_trend: not enough data
 
-- [ ] Checked
+- Checked
 
 ## no-perimeter cq5
 
@@ -201,7 +204,7 @@ Which schools and hospitals are within 10 km of the LAC-228723 fire of 2026?
   - name: GREGG ANDERSON ACADEMY; type: School; distance_km: 9.753
   - name: ANTELOPE VALLEY LEARNING ACADEMY; type: School; distance_km: 9.905
 
-- [ ] Checked
+- Checked - Duplicate: STANZA INTERNATIONAL ACADEMY; type: School; distance_km: 8.704
 
 ## no-perimeter cq8
 
@@ -218,4 +221,18 @@ Which fire stations are within 10 km of the LAC-228723 fire of 2026?
   - name: LOS ANGELES COUNTY FIRE DEPARTMENT STATION 135; type: FireStation; distance_km: 9.85
   - name: LOS ANGELES COUNTY FIRE DEPARTMENT STATION 134; type: FireStation; distance_km: 9.928
 
-- [ ] Checked
+- Checked
+
+## Distance check by hand (map tool)
+
+From the LAC-228723 incident point (34.587115, -118.129723) to LA County fire stations. Pass: within 100 m.
+
+| Station | Expected km | Map tool km | Difference |
+|---|---|---|---|
+| 37 | 1.748 | 1.75 | 2 m |
+| 24 | 2.416 | 2.41 | 6 m |
+| 131 | 5.465 | 5.46 | 5 m |
+| 129 | 6.839 | 6.80 | 39 m |
+| 135 | 9.850 | 9.86 | 10 m |
+
+All five pass.

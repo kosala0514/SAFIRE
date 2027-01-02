@@ -19,6 +19,7 @@ MUST_STATE = {
     "cq3": "For each sensor, say whether the hotspot count and the fire radiative power are increasing, "
            "decreasing, stable or not enough data, as countTrend and frpTrend give it.",
     "cq4": "Every sentence states the value, stationName, stationKm and observedAt of its record.",
+    "cq6": "Every sentence states the hotspot, time, satellite, lat, lon, confidence and frpMW of its record.",
 }
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["sentences"], "properties": {
